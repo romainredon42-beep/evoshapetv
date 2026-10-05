@@ -385,17 +385,27 @@
   .tv-logo{position:absolute;top:clamp(12px,2.4vmin,28px);left:50%;transform:translateX(-50%);height:clamp(64px,12vmin,130px);width:auto;z-index:5;pointer-events:none;}
   .tv-run-view, .tv-preview-view, .tv-idle-view, .tv-text-view{padding-top:clamp(84px,15vmin,165px);}
   .tv-idle-view .logomark{display:none;}
-  .tv-text-view{display:none;flex-direction:column;align-items:center;justify-content:flex-start;width:100%;height:100%;padding-left:5vw;padding-right:5vw;padding-bottom:4vh;}
+  .tv-text-view{display:none;flex-direction:column;align-items:center;justify-content:flex-start;width:100%;height:100%;padding-left:2vw;padding-right:2vw;padding-bottom:3vh;}
   .tv-text-view.active{display:flex;}
   .tv-text-title{
     font-family:'Space Grotesk',sans-serif;font-weight:700;text-transform:uppercase;text-align:center;
     font-size:clamp(26px,5.2vmin,64px);letter-spacing:0.06em;color:#ffffff;line-height:1.1;margin-bottom:clamp(14px,3vmin,34px);flex-shrink:0;
   }
   .tv-text-body{
-    flex:1;min-height:0;width:min(92vw,1700px);overflow:hidden;
-    font-family:'Inter',sans-serif;font-weight:500;color:#dfe5f5;line-height:1.35;
+    flex:1;min-height:0;width:96vw;max-width:100%;overflow:hidden;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .tv-text-inner{
+    max-width:100%;text-align:center;
+    font-family:'Inter',sans-serif;font-weight:600;color:#ffffff;line-height:1.3;
     white-space:pre-wrap;word-break:break-word;
   }
+  .tv-text-timer{
+    font-family:'Space Mono',monospace;font-weight:700;color:#ffffff;line-height:1;letter-spacing:0.03em;
+    font-size:clamp(44px,11vmin,130px);margin-bottom:clamp(8px,2vmin,24px);flex-shrink:0;display:none;
+  }
+  .tv-text-timer.done{color:var(--work);}
+  .tv-text-view.local-ctrl{padding-bottom:100px;}
 
   .tv-pick-note{font-family:'Inter',sans-serif;font-size:12px;color:var(--text-faint);margin-top:6px;}
 
@@ -479,6 +489,11 @@
       <div class="field full" style="margin-top:20px;">
         <label>Titre de la séance</label>
         <input type="text" id="manualTitleInput" placeholder="Ex : Hyrox Sled Focus">
+      </div>
+
+      <div class="field full" style="margin-top:20px;">
+        <label>Timer global en minutes (optionnel)</label>
+        <input type="number" id="manualTimerInput" min="1" max="300" inputmode="numeric" placeholder="Ex : 45 — laisse vide pour ne pas afficher de timer">
       </div>
 
       <div class="field full" style="margin-top:20px;">
@@ -652,7 +667,13 @@ cooldown étirements 5min"></textarea>
 
   <div id="tvTextView" class="tv-text-view">
     <div class="tv-text-title" id="tvTextTitle"></div>
-    <div class="tv-text-body" id="tvTextBody"></div>
+    <div class="tv-text-timer mono" id="tvTextTimer">00:00</div>
+    <div class="tv-text-body" id="tvTextBody"><div class="tv-text-inner" id="tvTextInner"></div></div>
+    <div class="tv-controls" id="gtControls" style="display:none;">
+      <button id="gtStartBtn">▶ Démarrer le timer</button>
+      <button id="gtPauseBtn">Pause</button>
+      <button id="gtResetBtn">Relancer</button>
+    </div>
   </div>
 
   <div id="tvPreviewView" class="tv-preview-view">
@@ -912,6 +933,11 @@ document.querySelectorAll('#manualDisciplineChips .chip').forEach(chip=>{
 
 document.getElementById('formatManualBtn').addEventListener('click', formatManualCourse);
 
+function manualTimerSec(){
+  const v = parseInt(document.getElementById('manualTimerInput').value);
+  return (v && v > 0) ? v * 60 : 0;
+}
+
 async function formatManualCourse(){
   const title = document.getElementById('manualTitleInput').value.trim();
   const rawText = document.getElementById('manualFreeText').value.trim();
@@ -957,6 +983,7 @@ Règles :
       discipline: selectedManualDiscipline,
       manual: true,
       raw_text: rawText,
+      global_timer_sec: manualTimerSec(),
       duration_min: Math.round(totalSec/60),
       steps: parsed.steps.map(s => ({
         name: s.name || "Exercice",
@@ -1028,6 +1055,7 @@ function addRawManualCourse(){
     discipline: selectedManualDiscipline,
     manual: true,
     raw_text: rawText,
+    global_timer_sec: manualTimerSec(),
     duration_min: Math.round(totalSec/60),
     steps
   };
@@ -1159,7 +1187,7 @@ function renderCourseCard(course){
   const stepsList = document.getElementById('stepsList');
   stepsList.innerHTML = '';
   if(course.manual){
-    document.getElementById('cardMeta').textContent = 'Saisie manuelle · texte affiché tel quel sur la TV';
+    document.getElementById('cardMeta').textContent = 'Saisie manuelle · texte affiché tel quel sur la TV' + (course.global_timer_sec ? ' · timer global ' + Math.round(course.global_timer_sec/60) + ' min' : '');
     const blk = document.createElement('div');
     blk.style.cssText = "white-space:pre-wrap;font-family:'Inter',sans-serif;font-size:15px;line-height:1.5;color:var(--text);padding:18px 22px;border:1px solid var(--line);border-radius:14px;background:var(--surface);";
     blk.textContent = manualRawText(course);
@@ -1315,7 +1343,7 @@ function renderLibrary(){
       el.innerHTML = `
         <span class="badge" style="background:${pill.bg};color:${pill.fg};">${c.discipline}</span>
         <h3>${escapeHtml(c.title)}</h3>
-        <div class="meta">${c.manual ? 'Texte' : fmtTime(totalSec) + ' · ' + c.steps.length + ' blocs'}</div>
+        <div class="meta">${c.manual ? ('Texte' + (c.global_timer_sec ? ' · ' + Math.round(c.global_timer_sec/60) + ' min' : '')) : fmtTime(totalSec) + ' · ' + c.steps.length + ' blocs'}</div>
       `;
       el.addEventListener('click', ()=>{
         if(isTv){
@@ -1692,14 +1720,65 @@ function launchTv(course){
 
 function fitTvText(){
   const body = document.getElementById('tvTextBody');
-  let size = Math.min(window.innerHeight, window.innerWidth) * 0.075;
-  const min = 12;
-  body.style.fontSize = size + 'px';
-  while(size > min && (body.scrollHeight > body.clientHeight + 1 || body.scrollWidth > body.clientWidth + 1)){
-    size -= 1;
-    body.style.fontSize = size + 'px';
+  const inner = document.getElementById('tvTextInner');
+  const maxW = body.clientWidth, maxH = body.clientHeight;
+  if(!maxW || !maxH) return;
+  let lo = 14, hi = Math.min(maxH * 0.5, 260), best = lo;
+  while(hi - lo > 1){
+    const mid = Math.floor((lo + hi) / 2);
+    inner.style.fontSize = mid + 'px';
+    if(inner.scrollHeight <= maxH && inner.scrollWidth <= maxW){ best = mid; lo = mid; } else { hi = mid; }
   }
+  inner.style.fontSize = best + 'px';
 }
+
+let gtHandle = null, gtRemaining = 0, gtPaused = false;
+function gtRender(){
+  const el = document.getElementById('tvTextTimer');
+  el.textContent = fmtTime(Math.max(0, gtRemaining));
+  el.classList.toggle('done', gtRemaining <= 0 && !!(currentTvCourse && currentTvCourse.global_timer_sec));
+}
+function gtReset(course){
+  clearInterval(gtHandle); gtHandle = null;
+  gtPaused = false;
+  const total = (course && course.global_timer_sec) || 0;
+  gtRemaining = total;
+  document.getElementById('tvTextTimer').style.display = total ? 'block' : 'none';
+  document.getElementById('gtControls').style.display = (total && !isTvKiosk) ? 'flex' : 'none';
+  document.getElementById('tvTextView').classList.toggle('local-ctrl', !!total && !isTvKiosk);
+  document.getElementById('gtPauseBtn').textContent = 'Pause';
+  gtRender();
+}
+function gtRun(){
+  clearInterval(gtHandle);
+  gtHandle = setInterval(()=>{
+    if(gtPaused) return;
+    gtRemaining--;
+    if(gtRemaining <= 3 && gtRemaining > 0) beep(520, 0.1);
+    if(gtRemaining <= 0){
+      gtRemaining = 0; clearInterval(gtHandle); gtHandle = null; beep(880, 0.6);
+    }
+    gtRender();
+  }, 1000);
+}
+function gtStart(){
+  if(!currentTvCourse || !currentTvCourse.global_timer_sec) return;
+  if(gtRemaining <= 0) gtRemaining = currentTvCourse.global_timer_sec;
+  gtPaused = false;
+  document.getElementById('gtPauseBtn').textContent = 'Pause';
+  gtRender(); beep(660, 0.15); gtRun();
+}
+function gtRestart(){
+  if(!currentTvCourse || !currentTvCourse.global_timer_sec) return;
+  gtRemaining = currentTvCourse.global_timer_sec;
+  gtStart();
+}
+document.getElementById('gtStartBtn').addEventListener('click', gtStart);
+document.getElementById('gtResetBtn').addEventListener('click', gtRestart);
+document.getElementById('gtPauseBtn').addEventListener('click', ()=>{
+  gtPaused = !gtPaused;
+  document.getElementById('gtPauseBtn').textContent = gtPaused ? 'Reprendre' : 'Pause';
+});
 
 function manualRawText(course){
   return (course.raw_text != null ? course.raw_text : course.steps.map(s=>s.name).join('\n')).replace(/\s+$/,'');
@@ -1712,7 +1791,9 @@ function showTvText(course){
   document.getElementById('tvIdleView').classList.remove('active');
   document.getElementById('tvTextView').classList.add('active');
   document.getElementById('tvTextTitle').textContent = course.title || '';
-  document.getElementById('tvTextBody').textContent = manualRawText(course);
+  document.getElementById('tvTextInner').textContent = manualRawText(course);
+  currentTvCourse = course;
+  gtReset(course);
   requestAnimationFrame(fitTvText);
 }
 window.addEventListener('resize', ()=>{
@@ -1872,6 +1953,7 @@ function exitTv(){
   document.getElementById('tvRunView').classList.remove('active');
   document.getElementById('tvPreviewView').classList.remove('active');
   document.getElementById('tvTextView').classList.remove('active');
+  clearInterval(gtHandle);
   if(document.fullscreenElement){ document.exitFullscreen().catch(()=>{}); }
 }
 document.addEventListener('fullscreenchange', ()=>{
@@ -1897,12 +1979,15 @@ function selectForRemote(course){
   document.getElementById('rpTitle').textContent = course.title;
   document.getElementById('rpStatus').textContent = 'Envoi à la TV...';
   document.getElementById('rpPause').textContent = 'Pause';
-  ['rpStart','rpPause','rpSkip','rpRestart'].forEach(id=>{
-    document.getElementById(id).style.display = course.manual ? 'none' : '';
-  });
+  const hasGt = !!(course.manual && course.global_timer_sec);
+  document.getElementById('rpStart').style.display = (!course.manual || hasGt) ? '' : 'none';
+  document.getElementById('rpPause').style.display = (!course.manual || hasGt) ? '' : 'none';
+  document.getElementById('rpRestart').style.display = (!course.manual || hasGt) ? '' : 'none';
+  document.getElementById('rpSkip').style.display = course.manual ? 'none' : '';
+  document.getElementById('rpStart').textContent = hasGt ? '▶ Démarrer le timer' : '▶ Démarrer';
   pushLiveState('preview', {course}).then(()=>{
     document.getElementById('rpStatus').textContent = course.manual
-      ? 'Affichée sur la TV (texte simple, sans chrono)'
+      ? (hasGt ? 'Affichée sur la TV — clique Démarrer le timer quand tu es prêt' : 'Affichée sur la TV (texte simple, sans chrono)')
       : 'Reçu par la TV — clique Démarrer quand tu es prêt';
   });
   document.getElementById('remotePanel').scrollIntoView({behavior:'smooth', block:'center'});
@@ -1971,28 +2056,29 @@ function applyLiveState(state){
       showTvPreview(state.course);
       break;
     case 'start':
-      if(currentTvCourse && currentTvCourse.manual) break;
+      if(currentTvCourse && currentTvCourse.manual){ gtStart(); break; }
       document.getElementById('tvIdleView').classList.remove('active');
       document.getElementById('tvPreviewView').classList.remove('active');
       document.getElementById('tvRunView').classList.add('active');
       startStep(0);
       break;
     case 'pause':
-      tvPaused = true;
+      tvPaused = true; gtPaused = true;
       break;
     case 'resume':
-      tvPaused = false;
+      tvPaused = false; gtPaused = false;
       break;
     case 'skip':
       if(currentTvCourse && currentTvCourse.manual) break;
       startStep(tvIndex+1);
       break;
     case 'restart':
-      if(currentTvCourse && currentTvCourse.manual) break;
+      if(currentTvCourse && currentTvCourse.manual){ gtRestart(); break; }
       startStep(0);
       break;
     case 'exit':
       clearInterval(tvTimerHandle);
+      clearInterval(gtHandle);
       document.getElementById('tvTextView').classList.remove('active');
       document.getElementById('tvPreviewView').classList.remove('active');
       document.getElementById('tvRunView').classList.remove('active');
