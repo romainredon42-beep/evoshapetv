@@ -394,10 +394,8 @@
   .tv-text-body{
     flex:1;min-height:0;width:min(92vw,1700px);overflow:hidden;
     font-family:'Inter',sans-serif;font-weight:500;color:#dfe5f5;line-height:1.35;
-    white-space:pre-wrap;word-break:break-word;column-gap:5vw;
+    white-space:pre-wrap;word-break:break-word;
   }
-  .tv-text-body .tl{break-inside:avoid;min-height:1.35em;}
-  .tv-text-body .tl.head{font-weight:700;color:#ffffff;margin-top:0.5em;letter-spacing:0.03em;}
 
   .tv-pick-note{font-family:'Inter',sans-serif;font-size:12px;color:var(--text-faint);margin-top:6px;}
 
@@ -1158,11 +1156,19 @@ function renderCourseCard(course){
   badge.style.background = pill.bg;
   badge.style.color = pill.fg;
   document.getElementById('cardTitle').textContent = course.title;
-  const totalSec = course.steps.reduce((a,s)=>a+s.duration_sec,0);
-  document.getElementById('cardMeta').textContent = `${fmtTime(totalSec)} · ${course.steps.length} blocs`;
-
   const stepsList = document.getElementById('stepsList');
   stepsList.innerHTML = '';
+  if(course.manual){
+    document.getElementById('cardMeta').textContent = 'Saisie manuelle · texte affiché tel quel sur la TV';
+    const blk = document.createElement('div');
+    blk.style.cssText = "white-space:pre-wrap;font-family:'Inter',sans-serif;font-size:15px;line-height:1.5;color:var(--text);padding:18px 22px;border:1px solid var(--line);border-radius:14px;background:var(--surface);";
+    blk.textContent = manualRawText(course);
+    stepsList.appendChild(blk);
+    card.style.display = 'block';
+    return;
+  }
+  const totalSec = course.steps.reduce((a,s)=>a+s.duration_sec,0);
+  document.getElementById('cardMeta').textContent = `${fmtTime(totalSec)} · ${course.steps.length} blocs`;
   course.steps.forEach(s=>{
     const row = document.createElement('div');
     row.className = 'step-row';
@@ -1309,7 +1315,7 @@ function renderLibrary(){
       el.innerHTML = `
         <span class="badge" style="background:${pill.bg};color:${pill.fg};">${c.discipline}</span>
         <h3>${escapeHtml(c.title)}</h3>
-        <div class="meta">${fmtTime(totalSec)} · ${c.steps.length} blocs</div>
+        <div class="meta">${c.manual ? 'Texte' : fmtTime(totalSec) + ' · ' + c.steps.length + ' blocs'}</div>
       `;
       el.addEventListener('click', ()=>{
         if(isTv){
@@ -1686,8 +1692,6 @@ function launchTv(course){
 
 function fitTvText(){
   const body = document.getElementById('tvTextBody');
-  const lines = body.children.length;
-  body.style.columnCount = lines > 16 ? 2 : 1;
   let size = Math.min(window.innerHeight, window.innerWidth) * 0.075;
   const min = 12;
   body.style.fontSize = size + 'px';
@@ -1697,6 +1701,10 @@ function fitTvText(){
   }
 }
 
+function manualRawText(course){
+  return (course.raw_text != null ? course.raw_text : course.steps.map(s=>s.name).join('\n')).replace(/\s+$/,'');
+}
+
 function showTvText(course){
   clearInterval(tvTimerHandle);
   document.getElementById('tvRunView').classList.remove('active');
@@ -1704,17 +1712,7 @@ function showTvText(course){
   document.getElementById('tvIdleView').classList.remove('active');
   document.getElementById('tvTextView').classList.add('active');
   document.getElementById('tvTextTitle').textContent = course.title || '';
-  const body = document.getElementById('tvTextBody');
-  body.innerHTML = '';
-  const raw = (course.raw_text != null ? course.raw_text : course.steps.map(s=>s.name).join('\n'));
-  raw.replace(/\s+$/,'').split('\n').forEach(line=>{
-    const t = line.trim();
-    const d = document.createElement('div');
-    const isHead = /^[A-Z]\d?\s*[.):-]\s*\S/.test(t) || (t.length > 2 && t.length < 40 && /[A-ZÀ-Ý]/.test(t) && t === t.toUpperCase() && !/\d\s*[x×]/i.test(t));
-    d.className = 'tl' + (isHead ? ' head' : '');
-    d.textContent = line;
-    body.appendChild(d);
-  });
+  document.getElementById('tvTextBody').textContent = manualRawText(course);
   requestAnimationFrame(fitTvText);
 }
 window.addEventListener('resize', ()=>{
