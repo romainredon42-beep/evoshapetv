@@ -421,6 +421,35 @@
 
   ::-webkit-scrollbar{width:10px;}
   ::-webkit-scrollbar-thumb{background:var(--surface-2);}
+
+/* ===== EVO SHAPE MOBILITY V1 ===== */
+#mobilityHome,#mobilityPlayer{display:none;position:absolute;inset:0;z-index:20;background:radial-gradient(ellipse at 80% 0%,rgba(77,127,255,.2),transparent 55%),#081126;color:#fff;padding:clamp(20px,4vw,64px);overflow:auto;font-family:Inter,sans-serif}
+#mobilityHome.active,#mobilityPlayer.active{display:flex;flex-direction:column;gap:22px}
+.mob-head{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.mob-brand{font-family:'Space Grotesk',sans-serif;font-size:clamp(22px,3vw,38px);font-weight:700;letter-spacing:.04em}
+.mob-kicker{font-family:'Space Mono',monospace;color:#91a9d0;font-size:12px;letter-spacing:.16em}
+.mob-title{font-family:'Space Grotesk',sans-serif;font-size:clamp(28px,5vw,58px);line-height:1;margin:4px 0}
+.mob-sub{color:#a9b4cc;font-size:clamp(14px,1.5vw,19px)}
+.mob-row{display:flex;gap:12px;flex-wrap:wrap}
+.mob-choice{border:2px solid #40516f;background:#172640;color:#fff;border-radius:14px;padding:18px 24px;font-size:clamp(16px,1.8vw,22px);font-weight:800;min-width:170px;cursor:pointer}
+.mob-choice.selected,.mob-choice:focus{outline:none;border-color:#91b5ff;background:#29436c}
+.mob-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.mob-category{min-height:110px;text-align:left;border:1px solid #40516f;background:linear-gradient(145deg,#1b2c49,#111d33);color:#fff;border-radius:16px;padding:20px;font-size:clamp(17px,2vw,25px);font-weight:800;cursor:pointer}
+.mob-category small{display:block;color:#a9b4cc;font-size:13px;font-weight:500;margin-top:8px}
+.mob-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:auto}
+.mob-btn{border:0;border-radius:999px;background:#4d7fff;color:#fff;padding:15px 26px;font-size:17px;font-weight:800;cursor:pointer}
+.mob-btn.secondary{background:#263751;border:1px solid #52627d}
+.mob-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;overflow:auto}
+.mob-ex{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#15243b;border:1px solid #354763;border-radius:12px;padding:14px 18px;color:#fff;text-align:left;font-size:16px}
+.mob-ex small{display:block;color:#9eafca;margin-top:4px}
+.mob-stage{flex:1;min-height:280px;background:#101d31;border:1px solid #3c4e6b;border-radius:20px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.mob-stage video{width:100%;height:100%;max-height:58vh;object-fit:contain;background:#050a12}
+.mob-stage .mob-no-video{text-align:center;padding:35px;color:#b9c7dc}
+.mob-stage .mob-no-video strong{display:block;font-size:26px;color:#fff;margin-bottom:10px}
+.mob-timer{font-family:'Space Mono',monospace;font-size:clamp(38px,7vw,76px);font-weight:700}
+.mob-progress{height:7px;background:#34445f;border-radius:20px;overflow:hidden}.mob-progress>div{height:100%;background:#83a9f5;width:0%;transition:width .3s}
+@media(max-width:800px){.mob-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mob-list{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -672,6 +701,7 @@ cooldown étirements 5min"></textarea>
       <path d="M50 8 L82 26 L82 30 L64 42 L64 58 L86 70 L86 76 L54 94 L50 92 L50 74 L34 66 L18 76 L14 74 L14 46 L32 36 L32 20 Z"/>
     </svg>
     <div class="idle-title">En attente d'une séance</div>
+    <button class="primary" id="mobilityLaunch" style="font-size:clamp(18px,2.4vmax,26px);padding:18px 34px;margin-top:28px;">✦ MOBILITY</button>
     <div class="idle-sub">Lance un cours depuis l'onglet Télécommande TV sur ta tablette. L'écran se mettra à jour automatiquement.</div>
   </div>
 
@@ -713,6 +743,31 @@ cooldown étirements 5min"></textarea>
       <div class="rs-list" id="tvRunSummaryList"></div>
     </div>
   </div>
+
+  <div id="mobilityHome">
+    <div class="mob-head"><div><div class="mob-brand">EVO SHAPE <span style="color:#91b5ff">MOBILITY</span></div><div class="mob-kicker">MOVE BETTER · PERFORM BETTER</div></div><div class="mob-kicker">TRAINING CLUB</div></div>
+    <div><div class="mob-title">TA MOBILITÉ,<br><span style="color:#91b5ff">À TON RYTHME.</span></div><div class="mob-sub">Choisis le moment, ta discipline et lance ta routine.</div></div>
+    <div><div class="mob-kicker" style="margin-bottom:10px">1 — QUAND ?</div><div class="mob-row"><button class="mob-choice selected" data-phase="before">AVANT LA SÉANCE</button><button class="mob-choice" data-phase="after">APRÈS LA SÉANCE</button></div></div>
+    <div><div class="mob-kicker" style="margin-bottom:10px">2 — TA DISCIPLINE</div><div class="mob-grid" id="mobCategories">
+      <button class="mob-category" data-cat="run">RUNNING<small>Chevilles · hanches · chaîne postérieure</small></button>
+      <button class="mob-category" data-cat="athx_lower">ATHX — BAS DU CORPS<small>Squat · hanches · chevilles</small></button>
+      <button class="mob-category" data-cat="athx_upper">ATHX — HAUT DU CORPS<small>Épaules · thorax · poignets</small></button>
+      <button class="mob-category" data-cat="hyrox">HYROX<small>Préparation hybride complète</small></button>
+      <button class="mob-category" data-cat="full">FULL BODY<small>Mobilité générale</small></button>
+      <button class="mob-category" data-cat="recovery">RÉCUPÉRATION<small>Relâchement · respiration</small></button>
+    </div></div>
+    <div><div class="mob-kicker" style="margin-bottom:10px">3 — TEMPS DISPONIBLE</div><div class="mob-row"><button class="mob-choice selected" data-min="5">5 MIN</button><button class="mob-choice" data-min="10">10 MIN</button><button class="mob-choice" data-min="15">15 MIN</button><button class="mob-choice" data-min="20">20 MIN</button></div></div>
+    <div class="mob-actions"><button class="mob-btn" id="mobStart">LANCER MA ROUTINE →</button><button class="mob-btn secondary" id="mobExit">RETOUR À L'ACCUEIL TV</button></div>
+  </div>
+  <div id="mobilityPlayer">
+    <div class="mob-head"><div><div class="mob-brand">EVO SHAPE <span style="color:#91b5ff">MOBILITY</span></div><div class="mob-kicker" id="mobPlayerMeta">ROUTINE GUIDÉE</div></div><button class="mob-btn secondary" id="mobPlayerBack">← MENU</button></div>
+    <div><div class="mob-kicker" id="mobStepLabel">EXERCICE 1</div><div class="mob-title" id="mobStepTitle">Mobilité articulaire</div><div class="mob-sub" id="mobStepNote"></div></div>
+    <div class="mob-stage" id="mobStage"><div class="mob-no-video"><strong>DÉMONSTRATION VIDÉO</strong>Cette vidéo sera ajoutée dans la bibliothèque EVO SHAPE.<br>En attendant, suis les consignes affichées.</div></div>
+    <div class="mob-row" style="align-items:center;justify-content:space-between"><div class="mob-timer" id="mobTimer">01:00</div><div class="mob-kicker" id="mobCounter">1 / 6</div></div>
+    <div class="mob-progress"><div id="mobProgressFill"></div></div>
+    <div class="mob-actions"><button class="mob-btn secondary" id="mobPrev">← PRÉCÉDENT</button><button class="mob-btn" id="mobPlayPause">DÉMARRER</button><button class="mob-btn secondary" id="mobNext">SUIVANT →</button></div>
+  </div>
+
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
@@ -2146,6 +2201,36 @@ function applyLiveState(state){
       break;
   }
 }
+
+
+/* ===== EVO SHAPE MOBILITY V1 — TV remote friendly ===== */
+const mobilityCatalog = {
+ run:[['Mobilité de cheville contre mur','Amène le genou vers l’avant sans décoller le talon.','ankle',60],['Montées de genoux contrôlées','Alterner les jambes avec une posture haute.','hip',45],['Balanciers de jambe avant/arrière','Garde le bassin stable et augmente progressivement l’amplitude.','hamstrings',45],['Balanciers latéraux','Mobilise la hanche sans tourner le buste.','hips',45],['Fente dynamique avec ouverture','Avance en fente puis ouvre doucement le thorax.','hips',60],['Inchworm','Marche avec les mains jusqu’à la planche puis reviens.','full',60],['Étirement dynamique du mollet','Avance le genou au-dessus du pied, talon au sol.','calf',45],['Squat profond dynamique','Descends progressivement puis remonte sans à-coups.','hips',60],['Pont fessier','Pousse dans les talons et contracte les fessiers.','glutes',45],['Mobilité des ischio-jambiers','Tends puis fléchis le genou avec contrôle.','hamstrings',60],['Fente latérale alternée','Transfère le poids d’un côté à l’autre.','adductors',60],['Skipping léger sur place','Petits appuis rapides, posture relâchée.','run',45],['Cercles de cheville','Dessine des cercles lents dans les deux sens.','ankle',30],['Ouverture de hanche debout','Monte le genou puis ouvre la hanche.','hips',45],['Respiration debout','Inspire par le nez et expire lentement.','breathing',60]],
+ athx_lower:[['Mobilité cheville genou au mur','Avance le genou vers le mur en gardant le talon au sol.','ankle',60],['Squat profond assisté','Tiens une structure et explore doucement le bas du squat.','squat',60],['90/90 hanches','Passe d’une rotation à l’autre sans forcer.','hips',90],['Couch stretch','Bassin neutre, serre le fessier de la jambe arrière.','quads',60],['Adductor rockback','Recule les hanches avec une jambe tendue sur le côté.','adductors',60],['Fente basse avec rotation','En fente, tourne le thorax vers la jambe avant.','hips',60],['Pigeon stretch adapté','Place la jambe devant et ajuste l’inclinaison du buste.','glutes',60],['Étirement ischio-jambiers','Bascule depuis les hanches, dos long.','hamstrings',60],['Pont fessier contrôlé','Monte le bassin sans cambrer le bas du dos.','glutes',45],['Rocking squat','En squat assisté, déplace doucement le poids.','ankle',60],['Frog stretch','Écarte les genoux et recule progressivement le bassin.','adductors',60],['Étirement du piriforme','Croise la cheville sur le genou et rapproche doucement.','glutes',60],['Rotation interne de hanche','Assis, contrôle les rotations de hanche.','hips',60],['Étirement du mollet jambe tendue','Pousse le talon vers le sol contre un support.','calf',45],['Étirement soléaire genou fléchi','Fléchis le genou en gardant le talon au sol.','calf',45],['Fente latérale maintenue','Descends sur une jambe, l’autre reste tendue.','adductors',60],['Leg swings','Balanciers de jambe progressifs et contrôlés.','hips',45],['Good morning au poids du corps','Recule les hanches avec le dos neutre.','hamstrings',45],['Squat pry','En bas du squat, ouvre doucement les genoux.','squat',60],['Respiration en position confortable','Relâche les épaules et ralentis l’expiration.','breathing',60]],
+ athx_upper:[['Cercles d’épaules','Réalise de grands cercles vers l’avant puis l’arrière.','shoulders',45],['Pass-through avec bâton','Passe le bâton au-dessus de la tête sans douleur.','shoulders',60],['Wall slides','Fais glisser les avant-bras contre le mur.','shoulders',60],['Rotation thoracique au sol','Ouvre le bras vers le plafond en suivant la main du regard.','thoracic',60],['Thread the needle','Glisse un bras sous le buste puis ouvre.','thoracic',60],['Cat-cow','Alterne dos rond et extension douce.','spine',60],['Étirement grand dorsal','Pose les mains sur un support et recule le bassin.','lats',60],['Mobilité des poignets','Effectue des cercles puis des flexions contrôlées.','wrists',45],['Extension thoracique sur banc','Ouvre le haut du dos sans forcer les lombaires.','thoracic',60],['Scapular push-up','Écarte puis rapproche les omoplates bras tendus.','scapula',45],['Étirement pectoral au mur','Avant-bras contre le mur, tourne doucement le buste.','chest',45],['Rotation externe élastique légère','Garde le coude près du corps et contrôle le retour.','shoulders',45],['Y-T-W au sol','Lève les bras en Y, T puis W sans hausser les épaules.','scapula',60],['Flexion d’épaule au mur','Glisse les mains vers le haut sans cambrer.','shoulders',60],['Pronation supination avant-bras','Tourne les paumes vers le haut puis vers le bas.','wrists',45],['Étirement triceps','Amène doucement la main derrière la tête.','arms',45],['Rotation cervicale douce','Tourne la tête lentement dans une amplitude confortable.','neck',30],['Open book','Allongé sur le côté, ouvre le bras et le thorax.','thoracic',60],['Mobilité du poignet en quadrupédie','Transfère légèrement le poids sur les mains.','wrists',45],['Respiration cage thoracique','Inspire en élargissant les côtes, expire lentement.','breathing',60]],
+ hyrox:[['Mobilité cheville','Genou vers l’avant, talon ancré.','ankle',60],['Squat profond assisté','Explore le squat en gardant le buste long.','squat',60],['Fente dynamique','Alterner les jambes avec contrôle.','hips',60],['Ouverture thoracique','Rotation du haut du corps en position de fente.','thoracic',60],['Pass-through épaules','Mobilise les épaules avec un bâton ou une serviette.','shoulders',60],['Adductor rockback','Mobilise l’intérieur des cuisses.','adductors',60],['Couch stretch','Étire doucement l’avant de la hanche.','quads',60],['Wall slides','Prépare les épaules et les omoplates.','shoulders',60],['Balanciers de jambe','Prépare les hanches à la course.','hips',45],['Mollets dynamiques','Alterner flexion et extension de cheville.','calf',45],['Cat-cow','Mobilise la colonne en douceur.','spine',60],['Inchworm','Enchaîne flexion et position de planche.','full',60],['Rotation thoracique','Ouvre le thorax en contrôle.','thoracic',60],['Pont fessier','Active les fessiers sans cambrer.','glutes',45],['Mobilité poignets','Prépare les appuis et les mouvements au sol.','wrists',45],['Fente latérale','Mobilise les adducteurs et les hanches.','adductors',60],['Étirement grand dorsal','Allonge les bras sur un support.','lats',60],['Respiration diaphragmatique','Ralentis la respiration et relâche les tensions.','breathing',60],['Squat pry','Ouvre progressivement les hanches.','hips',60],['Retour au calme debout','Respiration lente, épaules relâchées.','breathing',60]],
+ full:[['Cat-cow','Mobilise toute la colonne sans forcer.','spine',60],['Inchworm','Marche avec les mains jusqu’à la planche.','full',60],['Squat profond assisté','Explore une amplitude confortable.','hips',60],['Fente avec rotation','Mobilise hanches et thorax.','full',60],['Wall slides','Mobilise les épaules.','shoulders',60],['90/90 hanches','Travaille les rotations de hanche.','hips',90],['Adductor rockback','Mobilise les adducteurs.','adductors',60],['Open book','Ouvre le haut du dos.','thoracic',60],['Couch stretch','Mobilise l’avant de hanche.','quads',60],['Mobilité cheville','Améliore la flexion de cheville.','ankle',60],['Étirement grand dorsal','Allonge les flancs et le dos.','lats',60],['Pont fessier','Active et mobilise les hanches.','glutes',45],['Balanciers de jambe','Mobilise les hanches en dynamique.','hips',45],['Mobilité des poignets','Cercles et flexions contrôlées.','wrists',45],['Respiration complète','Inspire calmement et expire plus longuement.','breathing',60]],
+ recovery:[['Respiration diaphragmatique','Allonge l’expiration et relâche les épaules.','breathing',90],['Couch stretch doux','Reste dans une amplitude confortable.','quads',60],['Étirement mollets','Maintiens sans rebondir.','calf',60],['Étirement ischio-jambiers','Bascule depuis les hanches sans tirer.','hamstrings',60],['Figure 4 fessiers','Relâche les hanches sans forcer.','glutes',60],['Child pose','Allonge les bras et respire dans le dos.','back',60],['Open book lent','Accompagne la rotation avec la respiration.','thoracic',60],['Étirement pectoral','Ouvre doucement l’avant des épaules.','chest',45],['Jambes surélevées','Reste allongé et respire tranquillement.','recovery',90],['Scan corporel','Relâche progressivement chaque zone du corps.','breathing',90]]
+};
+let mobPhase='before',mobCat='athx_lower',mobMinutes=10,mobItems=[],mobIndex=0,mobRemaining=60,mobTimer=null,mobRunning=false;
+const mobNames={run:'RUNNING',athx_lower:'ATHX — BAS DU CORPS',athx_upper:'ATHX — HAUT DU CORPS',hyrox:'HYROX',full:'FULL BODY',recovery:'RÉCUPÉRATION'};
+function mobShow(which){document.getElementById('mobilityHome').classList.toggle('active',which==='home');document.getElementById('mobilityPlayer').classList.toggle('active',which==='player');document.getElementById('tvIdleView').classList.remove('active');}
+function mobStop(){if(mobTimer)clearInterval(mobTimer);mobTimer=null;mobRunning=false;document.getElementById('mobPlayPause').textContent='DÉMARRER';}
+function mobRender(){const x=mobItems[mobIndex];if(!x)return;mobRemaining=x[3];document.getElementById('mobStepLabel').textContent=`EXERCICE ${mobIndex+1} / ${mobItems.length}`;document.getElementById('mobStepTitle').textContent=x[0];document.getElementById('mobStepNote').textContent=x[1];document.getElementById('mobTimer').textContent=String(Math.floor(mobRemaining/60)).padStart(2,'0')+':'+String(mobRemaining%60).padStart(2,'0');document.getElementById('mobCounter').textContent=`${mobIndex+1} / ${mobItems.length}`;document.getElementById('mobProgressFill').style.width=((mobIndex+1)/mobItems.length*100)+'%';const stage=document.getElementById('mobStage');stage.innerHTML='<div class="mob-no-video"><strong>DÉMONSTRATION À INTÉGRER</strong>'+x[0]+'<br>'+x[1]+'<br><span style="color:#8297b8;font-size:13px">La vidéo du coach sera ajoutée dans la bibliothèque.</span></div>';}
+function mobStartRoutine(){const pool=mobilityCatalog[mobCat]||mobilityCatalog.full;const target=mobMinutes*60;let chosen=[],sum=0;for(let i=0;i<pool.length && sum<target;i++){chosen.push(pool[i]);sum+=pool[i][3];}mobItems=chosen;mobIndex=0;mobPhase=mobPhase;document.getElementById('mobPlayerMeta').textContent=(mobPhase==='before'?'AVANT LA SÉANCE':'APRÈS LA SÉANCE')+' · '+mobNames[mobCat]+' · '+mobMinutes+' MIN';mobShow('player');mobRender();}
+function mobStep(delta){mobStop();mobIndex=Math.max(0,Math.min(mobItems.length-1,mobIndex+delta));mobRender();}
+function mobToggle(){if(mobRunning){mobStop();return;}mobRunning=true;document.getElementById('mobPlayPause').textContent='PAUSE';mobTimer=setInterval(()=>{mobRemaining--;document.getElementById('mobTimer').textContent=String(Math.floor(Math.max(0,mobRemaining)/60)).padStart(2,'0')+':'+String(Math.max(0,mobRemaining)%60).padStart(2,'0');if(mobRemaining<=0){if(mobIndex<mobItems.length-1)mobStep(1);else{mobStop();document.getElementById('mobStepTitle').textContent='BRAVO ! ROUTINE TERMINÉE';document.getElementById('mobStepNote').textContent='Prends le temps de revenir à une respiration naturelle.';document.getElementById('mobStage').innerHTML='<div class="mob-no-video"><strong>ROUTINE TERMINÉE</strong>Bravo pour ta séance de mobilité !</div>';}}},1000);}
+document.getElementById('mobilityLaunch').addEventListener('click',()=>mobShow('home'));
+document.getElementById('mobExit').addEventListener('click',()=>{mobStop();document.getElementById('mobilityHome').classList.remove('active');document.getElementById('tvIdleView').classList.add('active');});
+document.getElementById('mobStart').addEventListener('click',mobStartRoutine);
+document.getElementById('mobPlayerBack').addEventListener('click',()=>{mobStop();mobShow('home');});
+document.getElementById('mobPrev').addEventListener('click',()=>mobStep(-1));
+document.getElementById('mobNext').addEventListener('click',()=>mobStep(1));
+document.getElementById('mobPlayPause').addEventListener('click',mobToggle);
+document.querySelectorAll('[data-phase]').forEach(b=>b.addEventListener('click',()=>{mobPhase=b.dataset.phase;document.querySelectorAll('[data-phase]').forEach(x=>x.classList.toggle('selected',x===b));}));
+document.querySelectorAll('[data-cat]').forEach(b=>b.addEventListener('click',()=>{mobCat=b.dataset.cat;document.querySelectorAll('[data-cat]').forEach(x=>x.style.borderColor=x===b?'#91b5ff':'#40516f');}));
+document.querySelectorAll('[data-min]').forEach(b=>b.addEventListener('click',()=>{mobMinutes=Number(b.dataset.min);document.querySelectorAll('[data-min]').forEach(x=>x.classList.toggle('selected',x===b));}));
+document.addEventListener('keydown',e=>{if(!document.getElementById('mobilityHome').classList.contains('active')&&!document.getElementById('mobilityPlayer').classList.contains('active'))return;if(e.key==='Escape'||e.key==='Backspace'){mobStop();if(document.getElementById('mobilityPlayer').classList.contains('active'))mobShow('home');else{document.getElementById('mobilityHome').classList.remove('active');document.getElementById('tvIdleView').classList.add('active');}}if(document.getElementById('mobilityHome').classList.contains('active')&&e.key==='Enter')mobStartRoutine();if(document.getElementById('mobilityPlayer').classList.contains('active')){if(e.key==='ArrowRight')mobStep(1);if(e.key==='ArrowLeft')mobStep(-1);if(e.key===' '){e.preventDefault();mobToggle();}}});
 
 /* ---------------------------------------------------------------
    INIT
