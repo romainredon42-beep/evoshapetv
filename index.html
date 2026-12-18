@@ -728,8 +728,8 @@ cooldown étirements 5min"></textarea>
       <path d="M50 8 L82 26 L82 30 L64 42 L64 58 L86 70 L86 76 L54 94 L50 92 L50 74 L34 66 L18 76 L14 74 L14 46 L32 36 L32 20 Z"/>
     </svg>
     <div class="idle-title">En attente d'une séance</div>
-    <button class="primary" id="mobilityLaunch" style="font-size:clamp(18px,2.4vmax,26px);padding:18px 34px;margin-top:28px;">✦ MOBILITY</button>
-    <div class="idle-sub">Lance un cours depuis l'onglet Télécommande TV sur ta tablette. L'écran se mettra à jour automatiquement.</div>
+    <button class="primary" id="mobilityLaunch" style="font-size:clamp(18px,2.4vmax,26px);padding:18px 34px;margin-top:28px;">RETOUR AU MENU</button>
+    <div class="idle-sub" id="tvIdleMessage">Ton coach prépare la séance. Échauffe-toi… ça va transpirer ! 💪</div>
   </div>
 
   <div id="tvTextView" class="tv-text-view">
@@ -2271,7 +2271,7 @@ function mobRender(){const x=mobItems[mobIndex];if(!x)return;mobRemaining=x[3];d
 function mobStartRoutine(){const pool=mobilityCatalog[mobCat]||mobilityCatalog.full;const target=mobMinutes*60;let chosen=[],sum=0;for(let i=0;i<pool.length && sum<target;i++){chosen.push(pool[i]);sum+=pool[i][3];}mobItems=chosen;mobIndex=0;mobPhase=mobPhase;document.getElementById('mobPlayerMeta').textContent=(mobPhase==='before'?'AVANT LA SÉANCE':'APRÈS LA SÉANCE')+' · '+mobNames[mobCat]+' · '+mobMinutes+' MIN';mobShow('player');mobRender();}
 function mobStep(delta){mobStop();mobIndex=Math.max(0,Math.min(mobItems.length-1,mobIndex+delta));mobRender();}
 function mobToggle(){if(mobRunning){mobStop();return;}mobRunning=true;document.getElementById('mobPlayPause').textContent='PAUSE';mobTimer=setInterval(()=>{mobRemaining--;document.getElementById('mobTimer').textContent=String(Math.floor(Math.max(0,mobRemaining)/60)).padStart(2,'0')+':'+String(Math.max(0,mobRemaining)%60).padStart(2,'0');if(mobRemaining<=0){if(mobIndex<mobItems.length-1)mobStep(1);else{mobStop();document.getElementById('mobStepTitle').textContent='BRAVO ! ROUTINE TERMINÉE';document.getElementById('mobStepNote').textContent='Prends le temps de revenir à une respiration naturelle.';document.getElementById('mobStage').innerHTML='<div class="mob-no-video"><strong>ROUTINE TERMINÉE</strong>Bravo pour ta séance de mobilité !</div>';}}},1000);}
-document.getElementById('mobilityLaunch').addEventListener('click',()=>mobShow('home'));
+document.getElementById('mobilityLaunch').addEventListener('click',()=>{document.getElementById('tvIdleView').classList.remove('active');document.getElementById('esTvQr').classList.remove('active');document.getElementById('esTvChoice').classList.add('active');});
 document.getElementById('mobExit').addEventListener('click',()=>{mobStop();document.getElementById('mobilityHome').classList.remove('active');document.getElementById('tvIdleView').classList.add('active');});
 document.getElementById('mobStart').addEventListener('click',mobStartRoutine);
 document.getElementById('mobPlayerBack').addEventListener('click',()=>{mobStop();mobShow('home');});
@@ -2296,14 +2296,22 @@ document.addEventListener("DOMContentLoaded",()=>{
 
   document.getElementById('esChooseCourse').addEventListener('click',()=>{
     choice.classList.remove('active');
+    qrPanel.classList.remove('active');
+    document.getElementById('mobilityHome').classList.remove('active');
+    document.getElementById('mobilityPlayer').classList.remove('active');
+    document.getElementById('tvRunView').classList.remove('active');
+    document.getElementById('tvPreviewView').classList.remove('active');
+    document.getElementById('tvTextView').classList.remove('active');
     let saved=null;
     try{saved=JSON.parse(localStorage.getItem('evoLastTvCourse')||'null')}catch(e){}
-    if(saved && saved.steps){
+    if(saved && Array.isArray(saved.steps) && saved.steps.length){
       currentTvCourse=saved; tvSequence=saved.steps; tvIndex=0;
       showTvPreview(saved);
     }else{
+      currentTvCourse=null; tvSequence=[];
+      document.getElementById('tvIdleView').querySelector('.idle-title').textContent='Ton coach arrive…';
+      document.getElementById('tvIdleMessage').textContent='Patience ! Ton coach prépare le cours du jour. Garde un peu d’énergie, tu vas en avoir besoin. 💪';
       document.getElementById('tvIdleView').classList.add('active');
-      document.getElementById('tvIdleView').querySelector('.idle-title').textContent='Aucun cours mémorisé';
     }
   });
   document.getElementById('esChooseMobility').addEventListener('click',()=>{
