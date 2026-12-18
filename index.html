@@ -2280,7 +2280,7 @@ document.addEventListener('keydown',e=>{if(!document.getElementById('mobilityHom
 
 
 /* ===== EVO SHAPE TV + PHONE MOBILITY CONTROL ===== */
-(function(){
+document.addEventListener("DOMContentLoaded",()=>{
   const baseUrl = window.location.origin + window.location.pathname;
   const controllerUrl = baseUrl + '?mobility-control=1';
   const choice = document.getElementById('esTvChoice');
@@ -2345,7 +2345,7 @@ document.addEventListener('keydown',e=>{if(!document.getElementById('mobilityHom
       }
     });
   }
-})();
+});
 
 /* ---------------------------------------------------------------
    INIT
